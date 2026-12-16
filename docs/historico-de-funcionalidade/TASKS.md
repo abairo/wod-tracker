@@ -70,3 +70,12 @@ AC08, AC09 e AC10 têm cobertura das regras ou do repositório nos testes unitá
 | `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` na conexão com `127.0.0.1:4173`. |
 | `docker build -t wod-tracker:local .` | Bloqueado por falta de permissão no socket `/var/run/docker.sock`. A execução da imagem ficou pendente. |
 | `npm ci --offline --no-audit --no-fund` em cópia limpa | Bloqueado por `ENOTCACHED` ao tentar obter uma dependência ausente no cache local. |
+
+### Validação do Compose
+
+| Comando | Resultado |
+| --- | --- |
+| `docker compose --env-file /dev/null config --format json` | Aprovado com a rede padrão `cloudflare` e com `CLOUDFLARED_NETWORK=shared-tunnel`. Em ambos os casos, verificou-se rede externa, ausência de porta publicada e política `unless-stopped`. |
+| `docker compose ps` | Bloqueado por falta de permissão no socket Docker. A execução do Compose e o acesso pelo túnel permanecem pendentes. |
+| `mise exec -- npm run lint`, `typecheck`, `test` e `build` | Aprovados. A suíte unitária passou com 12 testes, e o build gerou o manifesto e o service worker. |
+| `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` no acesso a `127.0.0.1:4173`. |

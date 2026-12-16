@@ -26,6 +26,34 @@ Os testes E2E sobem automaticamente um preview do build de produção. Para veri
 
 ## Produção com Docker
 
+### VM com Cloudflare Tunnel em Docker
+
+O [Compose](../../compose.yaml) compila o WOD Tracker, conecta o serviço à rede compartilhada com o `cloudflared` e configura `restart: unless-stopped`. O app fica acessível ao túnel pela rede Docker, sem publicar uma porta na VM.
+
+Se o `cloudflared` ainda usa apenas a rede padrão `bridge`, crie uma rede compartilhada e conecte o container existente. Faça isso uma vez na VM:
+
+```bash
+docker network create cloudflare
+docker network connect cloudflare cloudflared
+```
+
+Na raiz do repositório na VM, execute:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Se o `cloudflared` já usa outra rede Docker compartilhada, use o nome dela na variável `CLOUDFLARED_NETWORK`. Use o mesmo valor ao repetir comandos do Compose, ou salve-o em um arquivo `.env` na raiz do projeto na VM.
+
+```bash
+CLOUDFLARED_NETWORK=nome-da-rede docker compose up -d --build
+```
+
+Na rota do Cloudflare Tunnel, configure o serviço como `http://wod-tracker:8080` e abra o subdomínio em HTTPS. Se estiver migrando de um container manual chamado `wod-tracker` na mesma rede, pare o antigo antes de apontar a rota para o novo serviço.
+
+### Teste local com Docker
+
 Na raiz do repositório, execute:
 
 ```bash
@@ -35,7 +63,7 @@ docker run --rm -p 127.0.0.1:8080:8080 wod-tracker:local
 
 Abra [http://localhost:8080](http://localhost:8080). A imagem compila a aplicação com `npm ci` e serve a saída com Nginx em um usuário sem privilégios. O Docker cuida da instalação do Node no estágio de build.
 
-Para acessar de outros dispositivos em produção, configure um proxy reverso com HTTPS na frente da porta 8080 do container. O endereço HTTPS deve servir o app na raiz do domínio para que o service worker, o cache offline e a instalação da PWA funcionem. Os treinos ficam no navegador e usam a origem do app. Ao mudar o domínio, protocolo ou porta, o navegador passa a usar outro armazenamento local.
+Em produção, sirva o app na raiz do domínio HTTPS para que o service worker, o cache offline e a instalação da PWA funcionem. Os treinos ficam no navegador e usam a origem do app. Ao mudar o domínio, protocolo ou porta, o navegador passa a usar outro armazenamento local.
 
 O deploy estático no Cloudflare Pages também pode usar `npm run build` com diretório de saída `dist`.
 

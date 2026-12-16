@@ -1,0 +1,14 @@
+name: wod-tracker
+
+services:
+  wod-tracker:
+    build: .
+    image: wod-tracker:local
+    restart: unless-stopped
+    networks:
+      - tunnel
+
+networks:
+  tunnel:
+    external: true
+    name: ${CLOUDFLARED_NETWORK:-cloudflare}

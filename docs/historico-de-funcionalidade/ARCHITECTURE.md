@@ -45,6 +45,8 @@ Manifest, ícones, cache de app shell e assets locais. Sem CDN em runtime. Atual
 
 O Dockerfile compila com Node 24 e `npm ci` a partir do lockfile. A imagem final copia `dist/` para o Nginx sem privilégios na porta 8080. Os arquivos do Vite em `/assets/` têm cache imutável. O HTML, o manifesto e o service worker são revalidados pelo navegador para detectar atualizações. Em produção, o HTTPS termina no proxy reverso.
 
+O Compose conecta o app a uma rede Docker externa, compartilhada com o `cloudflared` existente. O túnel encaminha requisições a `http://wod-tracker:8080` nessa rede. O serviço usa `restart: unless-stopped` para voltar quando o Docker inicia, salvo se tiver sido parado manualmente.
+
 ## Exportação
 JSON: snapshot completo versionado. CSV UTF-8 com cabeçalho session_id,stage_id,round_index,strategy_id,started_at,ended_at,duration_ms; timestamps ISO 8601 UTC. Relatório derivado dos registros; não duplicar totais. 
 
