@@ -1,0 +1,17 @@
+{
+  "id": "murph",
+  "version": 1,
+  "name": "Murph",
+  "type": "for_time",
+  "stages": [
+    {"id":"initial_run","type":"distance","exerciseId":"run","distanceMeters":1609},
+    {
+      "id":"bodyweight_rounds","type":"rounds","targetRounds":20,"defaultStrategyId":"plan_a",
+      "strategies":[
+        {"id":"plan_a","name":"Plano A","exercises":[{"exerciseId":"pull_up","reps":5},{"exerciseId":"push_up","reps":10},{"exerciseId":"air_squat","reps":15}]},
+        {"id":"plan_b","name":"Plano B","exercises":[{"exerciseId":"pull_up","reps":5},{"exerciseId":"push_up","reps":5},{"exerciseId":"air_squat","reps":15},{"exerciseId":"push_up","reps":5}]}
+      ]
+    },
+    {"id":"final_run","type":"distance","exerciseId":"run","distanceMeters":1609}
+  ]
+}

@@ -1,0 +1,33 @@
+# Dependências e logs do npm
+node_modules/
+npm-debug.log*
+
+# Build e caches locais
+/dist/
+.vite/
+*.tsbuildinfo
+.eslintcache
+/.wrangler/
+
+# Relatórios e artefatos do Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/coverage/
+
+# Configuração local e arquivos de ambiente
+/mise.toml
+/mise.local.toml
+/.mise.local.toml
+.env
+.env.*
+!.env.example
+!.env.*.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Metadados do sistema operacional
+.DS_Store
+Thumbs.db
