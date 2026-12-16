@@ -10,6 +10,7 @@ Todos os itens começam pendentes. Evidências devem acompanhar a marcação.
 - [ ] Manifest, cache offline, atualização segura, Wake Lock e vibração.
 - [ ] Relatório, gráfico e exportações.
 - [ ] Build de produção e preparação de deploy.
+- [ ] Validar execução em Docker com daemon disponível. Confirmar a resposta do HTML, do manifesto e do service worker na porta 8080.
 
 ## Aceite automatizável
 - [x] AC01 Countdown de 10 segundos; tempo começa no deadline.
@@ -57,3 +58,15 @@ Ambiente mise com Node.js v26.15.0 e npm 11.21.3.
 | `mise exec -- npm run build` | Saída 127. Executável `vite` indisponível. |
 
 AC08, AC09 e AC10 têm cobertura das regras ou do repositório nos testes unitários. O fluxo de navegador continua pendente. AC20 e AC21 foram comprovados na derivação e serialização dos dados. O fluxo de download pelo navegador continua pendente. A homologação física permanece em aberto.
+
+### Validação da entrega Docker
+
+| Comando | Resultado |
+| --- | --- |
+| `mise exec -- npm run lint` | Aprovado. |
+| `mise exec -- npm run typecheck` | Aprovado após corrigir a inferência de tipos das etapas e o retorno do Web Lock. |
+| `mise exec -- npm run test` | 12 testes unitários aprovados. |
+| `mise exec -- npm run build` | Aprovado. Gerou o HTML, o manifesto e o service worker. |
+| `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` na conexão com `127.0.0.1:4173`. |
+| `docker build -t wod-tracker:local .` | Bloqueado por falta de permissão no socket `/var/run/docker.sock`. A execução da imagem ficou pendente. |
+| `npm ci --offline --no-audit --no-fund` em cópia limpa | Bloqueado por `ENOTCACHED` ao tentar obter uma dependência ausente no cache local. |

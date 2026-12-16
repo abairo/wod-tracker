@@ -1,6 +1,6 @@
 # Arquitetura
 ## Stack proposta
-Vue 3, TypeScript strict, Vite, Pinia, Tailwind CSS, vite-plugin-pwa, Vitest, Playwright, ESLint e Prettier. Cloudflare Pages para deploy estático.
+Vue 3, TypeScript strict, Vite, Pinia, Tailwind CSS, vite-plugin-pwa, Vitest, Playwright, ESLint e Prettier. Docker com Nginx para servir produção em container. Cloudflare Pages é uma opção de hospedagem estática.
 
 ## Camadas
 - `src/domain/`: entidades, value objects, regras, interfaces de repositório; sem Vue ou APIs de navegador.
@@ -40,6 +40,10 @@ Chaves `wod-tracker:active-session`, `wod-tracker:last-result`, `wod-tracker:set
 
 ## PWA
 Manifest, ícones, cache de app shell e assets locais. Sem CDN em runtime. Atualização por confirmação fora de sessão ativa. Wake Lock e vibração são melhorias progressivas. Testar offline após cache completo, em HTTPS e em build de produção.
+
+## Container de produção
+
+O Dockerfile compila com Node 24 e `npm ci` a partir do lockfile. A imagem final copia `dist/` para o Nginx sem privilégios na porta 8080. Os arquivos do Vite em `/assets/` têm cache imutável. O HTML, o manifesto e o service worker são revalidados pelo navegador para detectar atualizações. Em produção, o HTTPS termina no proxy reverso.
 
 ## Exportação
 JSON: snapshot completo versionado. CSV UTF-8 com cabeçalho session_id,stage_id,round_index,strategy_id,started_at,ended_at,duration_ms; timestamps ISO 8601 UTC. Relatório derivado dos registros; não duplicar totais. 

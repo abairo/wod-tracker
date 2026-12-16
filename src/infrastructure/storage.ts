@@ -71,6 +71,6 @@ export class LocalSessionRepository implements SessionRepository {
   }
 }
 
-export function withWorkoutLock<T>(callback: () => T | Promise<T>): Promise<T> {
-  return navigator.locks ? navigator.locks.request('wod-tracker:session', callback) : Promise.resolve(callback());
+export async function withWorkoutLock<T>(callback: () => T | Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request('wod-tracker:session', callback) : callback();
 }

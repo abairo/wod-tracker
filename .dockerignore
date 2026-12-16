@@ -1,0 +1,13 @@
+# Limit the context to the files copied by the Dockerfile.
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!src/
+!src/**
+!public/
+!public/**
+!docker/
+!docker/nginx.conf

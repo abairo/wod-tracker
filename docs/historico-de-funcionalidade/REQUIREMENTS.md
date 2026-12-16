@@ -62,6 +62,7 @@ Domínio genérico, MVP Murph, LocalStorage, contagem regressiva de 10 segundos,
 | RNF18 | Código e modelos em inglês. |
 | RNF19 | Testes das regras críticas. |
 | RNF20 | Falhas de persistência visíveis, sem alegar salvamento inexistente. |
+| RNF21 | Disponibilizar o build de produção em imagem Docker para execução como container. |
 
 ## Telas
 1. Seleção: [wireframe](../wireframes/01-workout-selection.svg).

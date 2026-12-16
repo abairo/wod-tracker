@@ -16,7 +16,7 @@ function beginStage(stageId: string, startedAt: number): StageResult {
 
 export function startCountdown(id: string, definition: WorkoutDefinition, strategyId: string | null, now: number): WorkoutSession {
   if (!isDefinition(definition)) throw new Error('Invalid workout definition');
-  const rounds = definition.stages.find(({ type }) => type === 'rounds');
+  const rounds = definition.stages.find((stage) => stage.type === 'rounds');
   if (rounds ? !rounds.strategies.some((item) => item.id === strategyId) : strategyId !== null) {
     throw new Error('Invalid initial strategy');
   }
@@ -33,7 +33,7 @@ function closeStage(session: WorkoutSession, result: StageResult, now: number): 
   if (!next) {
     return { ...session, status: 'completed', endedAt: now, updatedAt: now, stageResults, currentStrategyId: null, pendingStrategyId: null };
   }
-  const nextRounds = session.definitionSnapshot.stages.slice(session.currentStageIndex + 1).find(({ type }) => type === 'rounds');
+  const nextRounds = session.definitionSnapshot.stages.slice(session.currentStageIndex + 1).find((stage) => stage.type === 'rounds');
   const keepSelected = session.definitionSnapshot.stages[session.currentStageIndex].type === 'distance' &&
     nextRounds?.strategies.some(({ id }) => id === session.currentStrategyId);
   const currentStrategyId = keepSelected ? session.currentStrategyId : nextRounds?.defaultStrategyId ?? null;
