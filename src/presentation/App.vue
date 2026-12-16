@@ -26,7 +26,7 @@ const currentStageTitle = computed(() => stage.value ? stageLabels[stage.value.i
 const rounds = computed(() => stageResult.value?.rounds ?? []);
 const roundsStage = computed(() => stage.value?.type === 'rounds' ? stage.value : null);
 const plan = computed(() => roundsStage.value?.strategies.find(({ id }) => id === activeSession.value?.currentStrategyId));
-const pendingPlan = computed(() => roundsStage.value?.strategies.find(({ id }) => id === activeSession.value?.pendingStrategyId));
+const nextPlanId = computed(() => activeSession.value?.pendingStrategyId ?? plan.value?.id);
 const totals = computed(() => roundsStage.value ? completedReps(roundsStage.value, rounds.value) : {});
 const target = computed(() => plan.value ? exerciseTotals(plan.value) : {});
 const stageTime = computed(() => formatTime(elapsed(stageResult.value?.startedAt ?? null, store.now)));
@@ -182,9 +182,10 @@ function undoRound() {
   void submit({ type: 'undo-round' }, 'Último round desfeito.');
 }
 
-function selectPending(event: Event) {
-  const id = (event.target as HTMLSelectElement).value;
-  void submit({ type: 'select-strategy', strategyId: id, target: 'pending' }, 'Plano do round seguinte atualizado.', 0);
+function selectPending(strategyId: string) {
+  if (strategyId !== nextPlanId.value) {
+    void submit({ type: 'select-strategy', strategyId, target: 'pending' }, 'Plano do round seguinte atualizado.', 0);
+  }
 }
 
 function ask(action: typeof confirmation.value) {
@@ -303,12 +304,16 @@ async function confirmAction() {
           <ol v-if="plan" class="exercise-list" :aria-label="plan.name + ', ordem dos exercícios'">
             <li v-for="(exercise, index) in plan.exercises" :key="index"><strong>{{ exercise.reps }}</strong> {{ exerciseLabels[exercise.exerciseId] ?? exercise.exerciseId }}</li>
           </ol>
-          <label v-if="rounds.length + 1 < roundsStage.targetRounds" class="pending-plan">
-            <span>Se o round já começou, escolha para o seguinte</span>
-            <select :value="pendingPlan?.id ?? plan?.id" :disabled="disabled || store.clockRegressed" @change="selectPending">
-              <option v-for="item in roundsStage.strategies" :key="item.id" :value="item.id">{{ item.name }}</option>
-            </select>
-          </label>
+          <div v-if="rounds.length + 1 < roundsStage.targetRounds" class="pending-plan">
+            <div>
+              <strong id="next-round-plan-label">Plano do próximo round</strong>
+              <p id="next-round-plan-hint">Se o round atual já começou</p>
+            </div>
+            <div class="segmented" role="group" aria-labelledby="next-round-plan-label" aria-describedby="next-round-plan-hint">
+              <button v-for="item in roundsStage.strategies" :key="item.id" type="button" :aria-pressed="nextPlanId === item.id"
+                :disabled="disabled || store.clockRegressed" @click="selectPending(item.id)">{{ item.name }}</button>
+            </div>
+          </div>
         </div>
         <div class="execution-actions">
           <button class="button primary" :disabled="disabled || store.clockRegressed" @click="primaryAction">Concluir round</button>

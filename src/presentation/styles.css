@@ -107,7 +107,9 @@ main { display: flex; flex-direction: column; flex: 1; }
 .exercise-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: .08rem .45rem; padding-block: .25rem; font-size: .83rem; }
 .exercise-list strong { color: var(--marker); }
 .pending-plan { display: flex; gap: .5rem; align-items: center; justify-content: space-between; color: var(--muted); font-size: .75rem; line-height: 1.15; }
-.pending-plan select { min-height: 2.75rem; padding: .25rem; border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: .5rem; }
+.pending-plan strong { color: var(--text); }
+.pending-plan .segmented { flex-shrink: 0; }
+.pending-plan button { min-width: 2.75rem; padding-inline: .5rem; }
 .summary-hero { text-align: center; }
 .summary-hero h1 { margin-block: .35rem .8rem; font-size: clamp(1.75rem, 7vw, 3rem); }
 .split-list, .chart-panel { padding: .85rem; }

@@ -42,7 +42,11 @@ test('Murph completo offline, com reabertura, desfazer e exportações', async (
   await page.reload();
   await page.getByRole('button', { name: 'Plano B' }).click();
   await beginRounds(page);
-  await page.getByLabel('Se o round já começou, escolha para o seguinte').selectOption('plan_a');
+  const nextPlan = page.getByRole('group', { name: 'Plano do próximo round' });
+  await expect(nextPlan.getByRole('button', { name: 'Plano B', pressed: true })).toBeVisible();
+  await nextPlan.getByRole('button', { name: 'Plano A' }).click();
+  await expect(nextPlan.getByRole('button', { name: 'Plano A', pressed: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Round 1 ·/ }).getByRole('button', { name: 'Plano B', pressed: true })).toBeVisible();
   await page.getByRole('button', { name: 'Concluir round' }).dblclick();
   await expect(page.getByRole('heading', { name: '1 / 20' })).toBeVisible();
   const beforeReload = await page.getByTestId('total-time').innerText();
@@ -50,9 +54,10 @@ test('Murph completo offline, com reabertura, desfazer e exportações', async (
   await page.reload();
   await expect(page.getByRole('heading', { name: '1 / 20' })).toBeVisible();
   await expect(page.getByTestId('total-time')).not.toHaveText(beforeReload);
-  await expect(page.getByRole('button', { name: 'Plano A', pressed: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Round 2 ·/ }).getByRole('button', { name: 'Plano A', pressed: true })).toBeVisible();
 
   for (let index = 2; index <= 20; index++) {
+    if (index === 20) await expect(nextPlan).toHaveCount(0);
     await page.getByRole('button', { name: 'Concluir round' }).click();
     await page.clock.runFor(700);
   }

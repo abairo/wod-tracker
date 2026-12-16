@@ -89,3 +89,11 @@ AC08, AC09 e AC10 têm cobertura das regras ou do repositório nos testes unitá
 | `mise exec -- npm run test` | 13 testes aprovados. O teste novo cobre início em 00:00, persistência, recuperação e bloqueio de uma segunda sessão. Os testes do countdown padrão passaram. |
 | `mise exec -- npm run build` | Aprovado, com manifesto e service worker gerados. |
 | `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` no acesso a `127.0.0.1:4173`. O cenário de início imediato no navegador continua pendente. |
+
+### Validação dos botões do próximo round
+
+| Comando | Resultado |
+| --- | --- |
+| `mise exec -- npm run lint`, `mise exec -- npm run typecheck`, `mise exec -- npm run test` e `mise exec -- npm run build` | Aprovados, com 13 testes unitários. |
+| `mise exec -- npm run test:e2e -- --browser=firefox --list` | Listou 5 cenários no Firefox, incluindo o fluxo que verifica a escolha pendente e sua aplicação após concluir o round. |
+| `DEBUG=pw:webserver mise exec -- npm run test:e2e -- --browser=firefox` | Bloqueado por `EPERM` no acesso a `127.0.0.1:4173`. A validação no Firefox instalado permanece pendente. |
