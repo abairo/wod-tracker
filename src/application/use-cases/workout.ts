@@ -1,7 +1,12 @@
 import type { Clock, SessionRepository, WorkoutDefinition, WorkoutSession } from '../../domain/model.ts';
-import { startCountdown, transition, type WorkoutCommand } from '../../domain/session.ts';
+import { startSession, transition, type WorkoutCommand } from '../../domain/session.ts';
 
 export class SessionConflict extends Error {}
+
+export interface StartOptions {
+  confirmed?: boolean;
+  immediate?: boolean;
+}
 
 export class Workout {
   session: WorkoutSession | null = null;
@@ -53,11 +58,11 @@ export class Workout {
     return now;
   }
 
-  start(id: string, definition: WorkoutDefinition, strategyId: string | null, confirmed = false): void {
+  start(id: string, definition: WorkoutDefinition, strategyId: string | null, { confirmed, immediate }: StartOptions = {}): void {
     if (this.blocked || (this.dirty && this.session?.status === 'completed') ||
       (this.session && this.session.status !== 'completed' && !confirmed)) return;
     const now = this.clock.now();
-    this.session = startCountdown(id, definition, strategyId, now);
+    this.session = startSession(id, definition, strategyId, now, immediate);
     this.latestTime = now;
     this.commit();
   }

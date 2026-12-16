@@ -17,6 +17,7 @@ const { store, definition, repository } = defineProps<{
 const pwa = connectPwa();
 const initialRounds = definition.stages.find((item) => item.type === 'rounds');
 const selectedStrategy = ref(initialRounds?.defaultStrategyId ?? null);
+const startImmediately = ref(false);
 const showReport = ref(true);
 const activeSession = computed(() => store.active ? store.session : null);
 const stage = computed(() => activeSession.value?.definitionSnapshot.stages[activeSession.value.currentStageIndex]);
@@ -148,6 +149,16 @@ async function submit(command: WorkoutCommand, message: string, pulse = 35) {
   }
 }
 
+async function startWorkout() {
+  if (disabled.value || store.dirty) return;
+  const immediate = startImmediately.value;
+  if (immediate) previousTap = performance.now();
+  if (await store.start(selectedStrategy.value, { immediate })) {
+    startImmediately.value = false;
+    if (immediate) vibrate(120);
+  }
+}
+
 function primaryAction() {
   if (disabled.value || store.clockRegressed || !activeSession.value) return;
   const time = performance.now();
@@ -186,7 +197,7 @@ async function confirmAction() {
   confirmDialog.value?.close();
   if (disabled.value) return;
   if (confirmation.value === 'restart') {
-    await store.start(activeSession.value?.currentStrategyId ?? selectedStrategy.value, true);
+    await store.start(activeSession.value?.currentStrategyId ?? selectedStrategy.value, { confirmed: true });
   } else if (confirmation.value === 'abandon') {
     await submit({ type: 'abandon', confirmed: true }, 'Treino abandonado.', 0);
     showReport.value = false;
@@ -326,7 +337,11 @@ async function confirmAction() {
           </div>
           <p class="muted initial-plan">{{ initialRounds.strategies.find(({ id }) => id === selectedStrategy)?.exercises.map(({ exerciseId, reps }) => reps + ' ' + (exerciseLabels[exerciseId] ?? exerciseId).toLowerCase()).join(' · ') }}</p>
         </fieldset>
-        <button class="button primary" :disabled="disabled || store.dirty" @click="store.start(selectedStrategy)">Iniciar Murph</button>
+        <label class="start-option">
+          <input v-model="startImmediately" type="checkbox" :disabled="disabled || store.dirty" />
+          <span>Iniciar imediatamente</span>
+        </label>
+        <button class="button primary" :disabled="disabled || store.dirty" @click="startWorkout">Iniciar Murph</button>
         <button v-if="store.lastResult" class="button quiet" @click="showReport = true">Ver último resultado</button>
       </section>
 

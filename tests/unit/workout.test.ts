@@ -85,6 +85,28 @@ test('reopening after the countdown starts from the stored deadline and counts s
   assert.equal(recovered.session?.currentStrategyId, 'plan_b');
 });
 
+test('immediate start opens and saves the first stage at the current time', () => {
+  const { workout, clock, storage, makeWorkout } = fixture();
+  const startedAt = clock.value;
+  workout.start('immediate', murph, 'plan_b', { immediate: true });
+
+  const active = workout.session;
+  assert.ok(active);
+  assert.equal(active.status, 'running');
+  assert.equal(active.startedAt, startedAt);
+  assert.equal(elapsed(active.startedAt, workout.readTime()), 0);
+  assert.deepEqual(active.stageResults, [{ stageId: 'initial_run', startedAt, endedAt: null, rounds: [] }]);
+  assert.equal(active.currentStrategyId, 'plan_b');
+  assert.equal(JSON.parse(storage.get(ACTIVE_KEY) ?? '').session.status, 'running');
+
+  workout.start('another', murph, 'plan_a', { immediate: true });
+  assert.equal(workout.session, active);
+  clock.value += 3500;
+  const recovered = makeWorkout();
+  assert.deepEqual(recovered.session, active);
+  assert.equal(elapsed(recovered.session?.startedAt ?? null, recovered.readTime()), 3500);
+});
+
 test('strategy selection preserves current and recorded strategies and persists pending choices', () => {
   const { workout, startRounds, round, makeWorkout } = fixture();
   startRounds();
@@ -232,7 +254,7 @@ test('unconfirmed restart and abandonment leave active progress untouched', () =
   workout.start('replacement', murph, 'plan_b');
   workout.dispatch({ type: 'abandon', confirmed: false });
   assert.equal(workout.session, original);
-  workout.start('replacement', murph, 'plan_b', true);
+  workout.start('replacement', murph, 'plan_b', { confirmed: true });
   assert.equal(workout.session?.status, 'countdown');
   assert.equal(workout.session?.id, 'replacement');
   workout.dispatch({ type: 'tick' });

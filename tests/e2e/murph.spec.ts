@@ -9,6 +9,25 @@ async function beginRounds(page: Page) {
   await expect(page.getByRole('heading', { name: '0 / 20' })).toBeVisible();
 }
 
+test('início imediato abre a corrida e preserva o cronômetro ao recarregar', async ({ page }) => {
+  const initialTime = Date.UTC(2026, 11, 16, 12);
+  await page.clock.install({ time: initialTime });
+  await page.clock.pauseAt(initialTime + 1000);
+  await page.goto('/');
+
+  const immediate = page.getByRole('checkbox', { name: 'Iniciar imediatamente' });
+  await expect(immediate).not.toBeChecked();
+  await immediate.check();
+  await page.getByRole('button', { name: 'Iniciar Murph' }).click();
+  await expect(page.getByRole('heading', { name: 'Corrida inicial' })).toBeVisible();
+  await expect(page.getByTestId('total-time')).toHaveText('00:00');
+
+  await page.clock.runFor(3500);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Corrida inicial' })).toBeVisible();
+  await expect(page.getByTestId('total-time')).toHaveText('00:03');
+});
+
 test('Murph completo offline, com reabertura, desfazer e exportações', async ({ page, context }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 360, height: 680 });

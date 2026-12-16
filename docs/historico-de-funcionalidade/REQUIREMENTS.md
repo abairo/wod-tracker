@@ -27,9 +27,10 @@ Domínio genérico, MVP Murph, LocalStorage, contagem regressiva de 10 segundos,
 | RF18 | Exportar JSON completo e CSV de rounds. |
 | RF19 | Abandonar ou reiniciar mediante confirmação. |
 | RF20 | Impedir nova sessão simultânea sem confirmação. |
+| RF21 | Oferecer a opção de iniciar imediatamente na seleção do treino. |
 
 ## Regras de negócio
-- RN01–02: cronômetro começa ao término da contagem regressiva; os 10 segundos não contam no resultado.
+- RN01–02: por padrão, o cronômetro começa ao término da contagem regressiva de 10 segundos. Com a opção **Iniciar imediatamente**, a primeira etapa e o cronômetro começam ao tocar em **Iniciar Murph**. A escolha vale para esse início. O reinício confirmado segue a contagem regressiva padrão.
 - RN03–05: descansos e transições contam; etapas seguem ordem declarada; limite de rounds obrigatório.
 - RN06–08: desfazer remove registro e parcial; estratégia não modifica registros anteriores; cada round registra estratégia e timestamps.
 - RN09–11: fechar app não pausa; concluir congela tempo; uma sessão ativa por vez.
@@ -65,7 +66,7 @@ Domínio genérico, MVP Murph, LocalStorage, contagem regressiva de 10 segundos,
 | RNF21 | Disponibilizar o build de produção em imagem Docker para execução como container. |
 
 ## Telas
-1. Seleção: [wireframe](../wireframes/01-workout-selection.svg).
+1. Seleção: plano inicial e opção **Iniciar imediatamente**, desmarcada por padrão. [Wireframe de referência](../wireframes/01-workout-selection.svg).
 2. Contagem regressiva cancelável: [wireframe](../wireframes/02-countdown.svg).
 3. Corrida inicial: tempo total e etapa, confirmação manual: [wireframe](../wireframes/03-initial-run.svg).
 4. Rounds: grade 20, atual/restantes, estratégia, repetições, parcial, ação grande e desfazer separado: [wireframe](../wireframes/04-rounds.svg).

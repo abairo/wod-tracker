@@ -34,6 +34,7 @@ Todos os itens começam pendentes. Evidências devem acompanhar a marcação.
 - [ ] AC19 Feedback visual e tátil quando disponível (manual e E2E).
 - [x] AC20 Relatório consistente com registros.
 - [x] AC21 JSON e CSV válidos e coerentes.
+- [ ] AC22 Checkbox desmarcado por padrão. Marcado, abre a corrida inicial em 00:00 e recupera o tempo após recarregar.
 
 ## Testes complementares
 - [x] Relógio retrocede; não produzir duração negativa silenciosamente.
@@ -79,3 +80,12 @@ AC08, AC09 e AC10 têm cobertura das regras ou do repositório nos testes unitá
 | `docker compose ps` | Bloqueado por falta de permissão no socket Docker. A execução do Compose e o acesso pelo túnel permanecem pendentes. |
 | `mise exec -- npm run lint`, `typecheck`, `test` e `build` | Aprovados. A suíte unitária passou com 12 testes, e o build gerou o manifesto e o service worker. |
 | `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` no acesso a `127.0.0.1:4173`. |
+
+### Validação do início imediato
+
+| Comando | Resultado |
+| --- | --- |
+| `mise exec -- npm run lint` e `mise exec -- npm run typecheck` | Aprovados. |
+| `mise exec -- npm run test` | 13 testes aprovados. O teste novo cobre início em 00:00, persistência, recuperação e bloqueio de uma segunda sessão. Os testes do countdown padrão passaram. |
+| `mise exec -- npm run build` | Aprovado, com manifesto e service worker gerados. |
+| `DEBUG=pw:webserver mise exec -- npm run test:e2e` | Bloqueado por `EPERM` no acesso a `127.0.0.1:4173`. O cenário de início imediato no navegador continua pendente. |

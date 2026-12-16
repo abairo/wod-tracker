@@ -67,6 +67,8 @@ main { display: flex; flex-direction: column; flex: 1; }
 .workout-stages li + li { border-top: 1px solid var(--border); }
 .stage-number { color: var(--marker); font-variant-numeric: tabular-nums; }
 .initial-plan { margin-top: .45rem; font-size: .83rem; }
+.start-option { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
+.start-option input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--accent); }
 .button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: .3rem .75rem; text-align: center; border-radius: .8rem; font-weight: 800; }
 .button:active:not(:disabled) { transform: scale(.985); }
 .primary { min-height: 80px; background: var(--accent); color: var(--accent-ink); font-size: clamp(1.12rem, 4vw, 1.45rem); }

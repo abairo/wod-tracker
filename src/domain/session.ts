@@ -14,17 +14,26 @@ function beginStage(stageId: string, startedAt: number): StageResult {
   return { stageId, startedAt, endedAt: null, rounds: [] };
 }
 
-export function startCountdown(id: string, definition: WorkoutDefinition, strategyId: string | null, now: number): WorkoutSession {
+function beginWorkout(session: WorkoutSession): WorkoutSession {
+  const startedAt = session.countdownEndsAt;
+  return {
+    ...session, status: 'running', startedAt, updatedAt: startedAt,
+    stageResults: [beginStage(session.definitionSnapshot.stages[0].id, startedAt)],
+  };
+}
+
+export function startSession(id: string, definition: WorkoutDefinition, strategyId: string | null, now: number, immediate = false): WorkoutSession {
   if (!isDefinition(definition)) throw new Error('Invalid workout definition');
   const rounds = definition.stages.find((stage) => stage.type === 'rounds');
   if (rounds ? !rounds.strategies.some((item) => item.id === strategyId) : strategyId !== null) {
     throw new Error('Invalid initial strategy');
   }
-  return {
-    id, definitionSnapshot: structuredClone(definition), status: 'countdown', countdownEndsAt: now + 10_000,
+  const session: WorkoutSession = {
+    id, definitionSnapshot: structuredClone(definition), status: 'countdown', countdownEndsAt: immediate ? now : now + 10_000,
     startedAt: null, endedAt: null, updatedAt: now, currentStageIndex: 0, stageResults: [],
     currentStrategyId: strategyId, pendingStrategyId: null,
   };
+  return immediate ? beginWorkout(session) : session;
 }
 
 function closeStage(session: WorkoutSession, result: StageResult, now: number): WorkoutSession {
@@ -47,10 +56,7 @@ export function transition(session: WorkoutSession, command: WorkoutCommand, now
   if (now < session.updatedAt) return session;
   if (session.status === 'countdown') {
     if (now < session.countdownEndsAt) return command.type === 'cancel' ? null : session;
-    return {
-      ...session, status: 'running', startedAt: session.countdownEndsAt, updatedAt: session.countdownEndsAt,
-      stageResults: [beginStage(session.definitionSnapshot.stages[0].id, session.countdownEndsAt)],
-    };
+    return beginWorkout(session);
   }
   if (session.status !== 'running') return session;
   const index = session.currentStageIndex;

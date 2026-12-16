@@ -24,6 +24,7 @@ WorkoutDefinition(id, name, version, type, stages); WorkoutStage como união dis
 stateDiagram-v2
     [*] --> IDLE
     IDLE --> COUNTDOWN
+    IDLE --> RUNNING: início imediato
     COUNTDOWN --> IDLE: cancelar
     COUNTDOWN --> RUNNING: prazo atingido
     RUNNING --> RUNNING: round ou próxima etapa
@@ -34,6 +35,8 @@ A etapa atual é um índice, não um estado específico do Murph. Transições i
 
 ## Tempo
 Clock injetável; timestamps epoch em milissegundos. Countdown usa deadline persistido; ao recuperar após deadline, startedAt = deadline. Tempo total = (endedAt ?? now) - startedAt. setInterval apenas renderiza. Descansos e transições incluídos. Mudanças no relógio podem afetar resultados; detectar regressões, alertar e impedir durações negativas. Testar suspensão e recarga. Corridas são confirmadas manualmente.
+
+No início imediato, o deadline coincide com o horário de início e a sessão já é gravada em `RUNNING`, com a primeira etapa aberta nesse mesmo instante. Esse fluxo usa o mesmo esquema persistido das sessões com contagem regressiva.
 
 ## Persistência
 Chaves `wod-tracker:active-session`, `wod-tracker:last-result`, `wod-tracker:settings`. Envelope com schemaVersion. Repositório save/findActive/remove e leitura/escrita de último resultado. Validar JSON e versão; preservar dados inválidos para recuperação, não apagar silenciosamente. Salvar snapshot após cada mutação. Na conclusão, gravar resultado antes de remover sessão ativa; recuperação deve reconhecer conclusão duplicada pelo ID. Falha de escrita deve ser visível. Bloquear edição concorrente em outra aba quando detectada; não prometer sincronização entre dispositivos. LocalStorage pode ser apagado pelo navegador.

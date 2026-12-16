@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
-import type { Workout } from '../application/use-cases/workout.ts';
+import type { StartOptions, Workout } from '../application/use-cases/workout.ts';
 import type { WorkoutDefinition } from '../domain/model.ts';
 import type { WorkoutCommand } from '../domain/session.ts';
 
@@ -59,8 +59,8 @@ export function createWorkoutStore({ workout, definition, withLock }: WorkoutSto
     return {
       session, lastResult, issue, dirty, busy, now, active, blocked, clockRegressed,
       recover: () => execute(() => workout.recover()),
-      start: (strategy: string | null, confirmed = false) =>
-        execute(() => workout.start(crypto.randomUUID(), definition, strategy, confirmed)),
+      start: (strategy: string | null, options?: StartOptions) =>
+        execute(() => workout.start(crypto.randomUUID(), definition, strategy, options)),
       dispatch: (command: WorkoutCommand) => execute(() => workout.dispatch(command)),
       retry: () => execute(() => workout.retry()),
       conflict: () => { workout.markConflict(); refresh(); },
